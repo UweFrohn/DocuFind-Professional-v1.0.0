@@ -22,8 +22,8 @@ Lade die fertige Programmdatei direkt aus den Veröffentlichungen herunter:
 
 1. Repository klonen oder herunterladen:
    ```bash
-   git clone https://github.com/[Dein-Username]/[Dein-Repo-Name].git
-   cd [Dein-Repo-Name]
+   git clone https://github.com/UweFrohn/DocuFind-Professional-v1.0.0.git
+   cd DocuFind-Professional-v1.0.0
    ```
 
 2. Benötigte Bibliotheken installieren:
