@@ -68,6 +68,7 @@ class ExcelSearchView:
                 "Word & ODT (.docx, .odt)",
                 "Nur ODT (.odt)",
                 "Nur Textdateien (.txt)",
+                "PDF-Dokumente (.pdf)",
                 "Präsentationen (.pptx)"
             ],
             width=190
@@ -188,13 +189,13 @@ class ExcelSearchView:
         lbl_title.pack(pady=(20, 2))
 
         lbl_version = ctk.CTkLabel(
-            about_win, text="Version 1.0 • Open-Source Dokumentensuche", text_color="gray"
+            about_win, text="Version 1.1 • Open-Source Dokumentensuche", text_color="gray"
         )
         lbl_version.pack(pady=(0, 10))
 
         lbl_desc = ctk.CTkLabel(
             about_win,
-            text="Durchsucht lokale Verzeichnisse nach Begriffen in Tabellen-, Text- und Präsentationsdateien.",
+            text="Durchsucht lokale Verzeichnisse nach Begriffen in Tabellen-, Text-, PDF- und Präsentationsdateien.",
             wraplength=480,
             justify="center"
         )

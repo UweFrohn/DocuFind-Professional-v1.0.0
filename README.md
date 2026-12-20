@@ -3,7 +3,7 @@
 Ein schnelles, plattformunabhängiges Desktop-Suchtool mit moderner Benutzeroberfläche (Dark Mode), um lokale Ordner rekursiv nach Begriffen in Tabellen-, Text- und Präsentationsdateien zu durchsuchen.
 
 ## Funktionen
-- **Unterstützte Formate:** Excel (`.xlsx`, `.xls`, `.xlsm`, `.xlsb`), OpenDocument (`.ods`, `.odt`), CSV (`.csv`), Word (`.docx`), PowerPoint (`.pptx`) und Textdateien (`.txt`).
+- **Unterstützte Formate:** Excel (`.xlsx`, `.xls`, `.xlsm`, `.xlsb`), OpenDocument (`.ods`, `.odt`), CSV (`.csv`), Word (`.docx`), PowerPoint (`.pptx`), PDF-Dateien (`.pdf) und Textdateien (`.txt`).
 - **Dateityp-Filter:** Gezielte Suche nach bestimmten Dateikategorien über ein Auswahlmenü.
 - **Live-Filter & Suchhistorie:** Sofortiges Filtern der Suchergebnisse und automatische Speicherung der letzten 15 Suchbegriffe.
 - **Direktzugriff:** Öffnen gefundener Dateien direkt aus der Ergebnistabelle per Doppelklick.

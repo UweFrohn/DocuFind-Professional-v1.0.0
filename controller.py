@@ -1,10 +1,11 @@
 import os
+import sys
 import platform
 import subprocess
 import threading
 from tkinter import filedialog, messagebox
 import pandas as pd
-import sys
+
 
 class ExcelSearchController:
 
@@ -231,6 +232,7 @@ class ExcelSearchController:
             # Erkennt automatisch, ob das Programm als normale .py oder als PyInstaller-.exe läuft
             base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
             license_path = os.path.join(base_path, "LICENSE")
+
             if os.path.exists(license_path):
                 try:
                     with open(license_path, "r", encoding="utf-8") as f:
@@ -239,8 +241,9 @@ class ExcelSearchController:
                     license_text = f"Fehler beim Lesen der Lizenzdatei: {e}"
             else:
                 license_text = (
-                "MIT License\n\n"
-                "Keine lokale LICENSE-Datei gefunden.\n"
-                "Bitte lege die Datei 'LICENSE' im Programmverzeichnis ab."
+                    "MIT License\n\n"
+                    "Keine lokale LICENSE-Datei gefunden.\n"
+                    "Bitte lege die Datei 'LICENSE' im Programmverzeichnis ab."
                 )
-        self.view.show_about_dialog(license_text)
+
+            self.view.show_about_dialog(license_text)

@@ -2,6 +2,7 @@ import os
 import zipfile
 import xml.etree.ElementTree as ET
 import pandas as pd
+from pypdf import PdfReader
 
 
 class ExcelSearchModel:
@@ -13,11 +14,12 @@ class ExcelSearchModel:
     def get_all_files(self, file_filter="Alle Dateien"):
         """Findet alle unterstützten Dateien basierend auf dem gewählten Filter."""
         filter_map = {
-            "Alle Dateien": (".xlsx", ".xls", ".ods", ".xlsm", ".xlsb", ".csv", ".odt", ".docx", ".pptx", ".txt"),
+            "Alle Dateien": (".xlsx", ".xls", ".ods", ".xlsm", ".xlsb", ".csv", ".odt", ".docx", ".pptx", ".txt", ".pdf"),
             "Tabellen (.xlsx, .xls, .ods, .csv)": (".xlsx", ".xls", ".ods", ".xlsm", ".xlsb", ".csv"),
             "Word & ODT (.docx, .odt)": (".docx", ".odt"),
             "Nur ODT (.odt)": (".odt",),
             "Nur Textdateien (.txt)": (".txt",),
+            "PDF-Dokumente (.pdf)": (".pdf",),
             "Präsentationen (.pptx)": (".pptx",)
         }
 
@@ -36,28 +38,32 @@ class ExcelSearchModel:
         return files_to_search
 
     def search_file(self, file_path, file_name, search_term):
-        """Durchsucht Tabellen, Textdokumente, Textdateien oder Präsentationen."""
+        """Durchsucht Tabellen, Textdokumente, Textdateien, PDFs oder Präsentationen."""
         lower_name = file_name.lower()
         results = []
 
         try:
-            # 1. OpenOffice / LibreOffice Textdokument (.odt)
-            if lower_name.endswith(".odt"):
+            # 1. PDF-Dokumente (.pdf)
+            if lower_name.endswith(".pdf"):
+                self._search_pdf_file(file_path, search_term, results)
+
+            # 2. OpenOffice / LibreOffice Textdokument (.odt)
+            elif lower_name.endswith(".odt"):
                 self._search_odt_file(file_path, search_term, results)
 
-            # 2. Einfache Textdateien (.txt)
+            # 3. Einfache Textdateien (.txt)
             elif lower_name.endswith(".txt"):
                 self._search_txt_file(file_path, search_term, results)
 
-            # 3. Microsoft Word (.docx)
+            # 4. Microsoft Word (.docx)
             elif lower_name.endswith(".docx"):
                 self._search_docx_file(file_path, search_term, results)
 
-            # 4. Microsoft PowerPoint (.pptx)
+            # 5. Microsoft PowerPoint (.pptx)
             elif lower_name.endswith(".pptx"):
                 self._search_pptx_file(file_path, search_term, results)
 
-            # 5. CSV-Dateien (ohne Tabellenblätter)
+            # 6. CSV-Dateien (ohne Tabellenblätter)
             elif lower_name.endswith(".csv"):
                 try:
                     df = pd.read_csv(file_path, dtype=str, sep=";", encoding="utf-8-sig")
@@ -65,7 +71,7 @@ class ExcelSearchModel:
                     df = pd.read_csv(file_path, dtype=str, sep=",", encoding="utf-8")
                 self._search_dataframe(df, "Standard-CSV", search_term, results)
 
-            # 6. Alle Tabellenformate (Excel: .xlsx, .xlsm, .xlsb, .xls / OpenOffice: .ods)
+            # 7. Alle Tabellenformate (Excel: .xlsx, .xlsm, .xlsb, .xls / OpenOffice: .ods)
             else:
                 engine = None
                 if lower_name.endswith(".ods"):
@@ -82,6 +88,22 @@ class ExcelSearchModel:
             print(f"Fehler beim Lesen von {file_name}: {e}")
 
         return results
+
+    def _search_pdf_file(self, file_path, search_term, results):
+        """Durchsucht PDF-Dateien seiten- und zeilenweise."""
+        reader = PdfReader(file_path)
+        if reader.is_encrypted:
+            return
+
+        for page_num, page in enumerate(reader.pages, start=1):
+            text = page.extract_text()
+            if not text:
+                continue
+
+            for line in text.splitlines():
+                clean_line = line.strip()
+                if clean_line and search_term in clean_line.lower():
+                    results.append(("PDF-Dokument", f"Seite {page_num}", clean_line))
 
     def _search_dataframe(self, df, sheet_name, search_term, results):
         """Hilfsmethode für Tabellendaten."""
@@ -130,7 +152,7 @@ class ExcelSearchModel:
                 tree = ET.parse(content_file)
                 root = tree.getroot()
 
-                ns = {"w": "http://openxmlformats.org"}
+                ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
                 paragraph_idx = 1
                 for paragraph in root.findall(".//w:p", ns):
@@ -145,7 +167,7 @@ class ExcelSearchModel:
         with zipfile.ZipFile(file_path) as pptx_zip:
             slide_files = [f for f in pptx_zip.namelist() if f.startswith("ppt/slides/slide")]
 
-            ns = {"a": "http://openxmlformats.org"}
+            ns = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
 
             slide_files.sort(key=lambda x: int("".join(filter(str.isdigit, x)) or 0))
 
